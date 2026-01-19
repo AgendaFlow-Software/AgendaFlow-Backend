@@ -1,0 +1,24 @@
+spring:
+  application:
+    name: auth-service
+
+  profiles:
+    active: dev
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework.security: INFO
+
+security:
+  jwt:
+    secret: 8f5c9b4e1d7a3c6b9a2f4e7c1d8b5a9e3c7f6d1a9b4e8c2a7d6f5b3
+    expiration: 3600000 # 1 hora em ms
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    url: /openapi.yaml
