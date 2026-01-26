@@ -1,0 +1,58 @@
+asyncapi: 2.6.0
+
+info:
+  title: User Events
+  version: 1.0.0
+  description: |
+    Documentação dos eventos de usuários publicados pelo auth-service
+    e consumidos pelo user-service.
+
+servers:
+  rabbitmq:
+    url: amqp://localhost:5672
+    protocol: amqp
+    description: RabbitMQ local
+
+channels:
+
+  user.registered:
+    description: Evento disparado quando um usuário é registrado com sucesso
+    subscribe:
+      summary: User-service consome o evento
+      message:
+        $ref: "#/components/messages/UserRegisteredEvent"
+
+components:
+
+  messages:
+    UserRegisteredEvent:
+      name: UserRegisteredEvent
+      title: Usuário registrado
+      summary: Evento emitido após o cadastro de um usuário
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/UserRegisteredPayload"
+
+  schemas:
+    UserRegisteredPayload:
+      type: object
+      description: Dados do usuário criado no auth-service
+      properties:
+        userId:
+          type: string
+          format: uuid
+          example: 2da1f49d-bb39-4c01-94e8-54f7de87e47c
+        name:
+          type: string
+          example: João Silva
+        email:
+          type: string
+          format: email
+          example: joao@email.com
+        role:
+          type: string
+          example: USER
+      required:
+        - userId
+        - email
+        - role
