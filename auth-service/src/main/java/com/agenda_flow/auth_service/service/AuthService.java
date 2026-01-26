@@ -5,6 +5,8 @@ import com.agenda_flow.auth_service.domain.User;
 import com.agenda_flow.auth_service.dto.LoginRequest;
 import com.agenda_flow.auth_service.dto.RegisterRequest;
 import com.agenda_flow.auth_service.dto.UserMeResponse;
+import com.agenda_flow.auth_service.event.UserEventProducer;
+import com.agenda_flow.auth_service.event.UserRegisteredEvent;
 import com.agenda_flow.auth_service.repository.UserRepository;
 import com.agenda_flow.auth_service.security.JwtService;
 import org.springframework.security.core.Authentication;
@@ -18,11 +20,13 @@ public class AuthService {
     private final UserRepository repository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final UserEventProducer userEventProducer;
 
-    public AuthService(UserRepository repository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository repository, PasswordEncoder passwordEncoder, JwtService jwtService, UserEventProducer userEventProducer) {
         this.repository = repository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.userEventProducer = userEventProducer;
     }
 
     public String register(RegisterRequest request) {
@@ -37,9 +41,18 @@ public class AuthService {
         user.setPassword(passwordEncoder.encode(request.password()));
         user.setRole(Role.USER);
 
-        repository.save(user);
+        User savedUser = repository.save(user);
 
-        return jwtService.generateToken(user);
+        UserRegisteredEvent event = new UserRegisteredEvent(
+                savedUser.getId(),
+                savedUser.getName(),
+                savedUser.getEmail(),
+                savedUser.getRole().name()
+        );
+
+        userEventProducer.publishUserRegistered(event);
+
+        return jwtService.generateToken(savedUser);
     }
 
     public String login(LoginRequest request) {
